@@ -10,8 +10,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lz4 python3-pip
-          pip install git+https://github.com
-          git clone https://github.com
+          pip install samloader
 
       - name: Download and patch vbmeta
         run: |
@@ -21,7 +20,7 @@ jobs:
           AP_FILE=$(unzip -Z1 fw.zip | grep '^AP_')
           unzip -p fw.zip "$AP_FILE" | tar -x --wildcards '*vbmeta.img.lz4'
           lz4 -d vbmeta.img.lz4 vbmeta.img
-          python3 vbmeta-disable-verification/patch-vbmeta.py vbmeta.img
+          python3 -c 'f=open("vbmeta.img","r+b"); f.seek(123); f.write(b"\x02"); f.close()'
           tar -cvf vbmeta_disabled.tar vbmeta.img
 
       - name: Upload vbmeta_disabled.tar
