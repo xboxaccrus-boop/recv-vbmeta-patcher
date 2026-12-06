@@ -1,0 +1,31 @@
+name: Get SM-A315F vbmeta
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lz4 python3-pip
+          pip install git+https://github.com
+          git clone https://github.com
+
+      - name: Download and patch vbmeta
+        run: |
+          VER=$(samloader -m SM-A315F -r SER checkupdate)
+          samloader -m SM-A315F -r SER download -v "$VER" -O .
+          samloader -m SM-A315F -r SER decrypt -v "$VER" -i *.enc4 -o fw.zip
+          AP_FILE=$(unzip -Z1 fw.zip | grep '^AP_')
+          unzip -p fw.zip "$AP_FILE" | tar -x --wildcards '*vbmeta.img.lz4'
+          lz4 -d vbmeta.img.lz4 vbmeta.img
+          python3 vbmeta-disable-verification/patch-vbmeta.py vbmeta.img
+          tar -cvf vbmeta_disabled.tar vbmeta.img
+
+      - name: Upload vbmeta_disabled.tar
+        uses: actions/upload-artifact@v4
+        with:
+          name: vbmeta_disabled_A315F
+          path: vbmeta_disabled.tar
