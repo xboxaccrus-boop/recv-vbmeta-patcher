@@ -10,14 +10,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lz4 pipx
-          pipx install samloader
+          pipx install samloader3
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Download and patch vbmeta
         run: |
-          VER=$(samloader -m SM-A315F -r SER checkupdate)
-          samloader -m SM-A315F -r SER download -v "$VER" -O .
-          samloader -m SM-A315F -r SER decrypt -v "$VER" -i *.enc4 -o fw.zip
+          VER=$(samloader3 -m SM-A315F -r SER checkupdate)
+          samloader3 -m SM-A315F -r SER download -v "$VER" -O .
+          samloader3 -m SM-A315F -r SER decrypt -v "$VER" -i *.enc4 -o fw.zip
           AP_FILE=$(unzip -Z1 fw.zip | grep '^AP_')
           unzip -p fw.zip "$AP_FILE" | tar -x --wildcards '*vbmeta.img.lz4'
           lz4 -d vbmeta.img.lz4 vbmeta.img
