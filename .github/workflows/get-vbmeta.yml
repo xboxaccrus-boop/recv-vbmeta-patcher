@@ -9,8 +9,9 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y lz4 python3-pip
-          pip install samloader
+          sudo apt-get install -y lz4 pipx
+          pipx install samloader
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Download and patch vbmeta
         run: |
